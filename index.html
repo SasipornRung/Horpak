@@ -1,0 +1,542 @@
+import React, { useState } from 'react';
+import { MapPin, Phone, Train, DollarSign, Home, Filter, PawPrint, Car, Utensils, ChevronLeft, ChevronRight, X, Star } from 'lucide-react';
+
+const mockData = [
+  {
+    id: 'hp001',
+    name: 'หอพักอารีย์การ์เด้น',
+    type: 'หอพัก',
+    address: { district: 'พญาไท', province: 'กรุงเทพฯ' },
+    contact: { phone: '081-234-5678' },
+    room: { available: 5 },
+    facilities: { elevator: true, wifi: true, aircon: true, parking: true },
+    transportation: { bts: { station: 'อารีย์', distance: 500, walkMinutes: 7 } },
+    rules: { pets: false, cooking: false },
+    images: [
+      'https://picsum.photos/seed/horpak1/800/600',
+      'https://picsum.photos/seed/horpak2/800/600',
+      'https://picsum.photos/seed/horpak3/800/600',
+      'https://picsum.photos/seed/horpak4/800/600'
+    ],
+    roomTypes: [
+      { name: 'ห้องพัดลม', size: 18, rent: 2500, deposit: 2500, waterRate: 18, electricRate: 7, available: 3 },
+      { name: 'ห้องแอร์', size: 20, rent: 3500, deposit: 3500, waterRate: 18, electricRate: 7, available: 2 }
+    ]
+  },
+  {
+    id: 'hp002',
+    name: 'อพาร์ตเมนต์สุขุมวิท50',
+    type: 'อพาร์ตเมนต์',
+    address: { district: 'คลองเตย', province: 'กรุงเทพฯ' },
+    contact: { phone: '089-765-4321' },
+    room: { available: 2 },
+    facilities: { elevator: true, wifi: true, aircon: true, parking: true, washingMachine: true },
+    transportation: { bts: { station: 'อ่อนนุช', distance: 800, walkMinutes: 10 } },
+    rules: { pets: false, cooking: true },
+    images: [
+      'https://picsum.photos/seed/apt1/800/600',
+      'https://picsum.photos/seed/apt2/800/600',
+      'https://picsum.photos/seed/apt3/800/600',
+      'https://picsum.photos/seed/apt4/800/600'
+    ],
+    roomTypes: [
+      { name: 'ห้องสตูดิโอ', size: 25, rent: 4500, deposit: 4500, waterRate: 20, electricRate: 8, available: 1 },
+      { name: 'ห้อง 1 ห้องนอน', size: 30, rent: 5500, deposit: 5500, waterRate: 20, electricRate: 8, available: 1 }
+    ]
+  },
+  {
+    id: 'hp003',
+    name: 'หอพักรัชดา32',
+    type: 'หอพัก',
+    address: { district: 'ห้วยขวาง', province: 'กรุงเทพฯ' },
+    contact: { phone: '092-111-2233' },
+    room: { available: 8 },
+    facilities: { elevator: false, wifi: true, aircon: true, parking: false, washingMachine: true },
+    transportation: { mrt: { station: 'รัชดาภิเษก', distance: 600, walkMinutes: 8 } },
+    rules: { pets: true, cooking: false },
+    images: [
+      'https://picsum.photos/seed/dorm1/800/600',
+      'https://picsum.photos/seed/dorm2/800/600',
+      'https://picsum.photos/seed/dorm3/800/600',
+      'https://picsum.photos/seed/dorm4/800/600'
+    ],
+    roomTypes: [
+      { name: 'ห้องพัดลม', size: 16, rent: 2200, deposit: 2200, waterRate: 18, electricRate: 6, available: 5 },
+      { name: 'ห้องแอร์', size: 18, rent: 2800, deposit: 2800, waterRate: 18, electricRate: 6, available: 3 }
+    ]
+  },
+  {
+    id: 'hp004',
+    name: 'อพาร์ตเมนต์ลาดพร้าว71',
+    type: 'อพาร์ตเมนต์',
+    address: { district: 'วังทองหลาง', province: 'กรุงเทพฯ' },
+    contact: { phone: '088-999-8877' },
+    room: { available: 3 },
+    facilities: { elevator: true, wifi: true, aircon: true, parking: true, washingMachine: true },
+    transportation: { mrt: { station: 'ลาดพร้าว', distance: 1200, walkMinutes: 15 } },
+    rules: { pets: true, cooking: true },
+    images: [
+      'https://picsum.photos/seed/ladprao1/800/600',
+      'https://picsum.photos/seed/ladprao2/800/600',
+      'https://picsum.photos/seed/ladprao3/800/600',
+      'https://picsum.photos/seed/ladprao4/800/600'
+    ],
+    roomTypes: [
+      { name: 'ห้องสตูดิโอ', size: 28, rent: 5500, deposit: 5500, waterRate: 22, electricRate: 8, available: 3 }
+    ]
+  }
+];
+
+const Logo = () => (
+  <svg width="40" height="40" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <rect width="48" height="48" rx="12" fill="#8B7355"/>
+    <path d="M24 10L34 18V34C34 35.1046 33.1046 36 32 36H16C14.8954 36 14 35.1046 14 34V18L24 10Z" fill="#D4C4B0"/>
+    <rect x="20" y="26" width="8" height="10" fill="#8B7355"/>
+    <circle cx="24" cy="18" r="2" fill="#8B7355"/>
+    <path d="M18 22H22V26H18V22Z" fill="#8B7355"/>
+    <path d="M26 22H30V26H26V22Z" fill="#8B7355"/>
+  </svg>
+);
+
+export default function HorpakNearMe() {
+  const [listings] = useState(mockData);
+  const [filteredListings, setFilteredListings] = useState(mockData);
+  const [imageIndices, setImageIndices] = useState({});
+  const [showFilters, setShowFilters] = useState(false);
+  const [selectedListing, setSelectedListing] = useState(null);
+  const [filters, setFilters] = useState({
+    minPrice: 0,
+    maxPrice: 10000,
+    district: '',
+    pets: '',
+    cooking: '',
+    parking: '',
+    nearBTS: false
+  });
+
+  const districts = [...new Set(mockData.map(l => l.address.district))];
+
+  const nextImage = (listingId, totalImages) => {
+    setImageIndices(prev => ({
+      ...prev,
+      [listingId]: ((prev[listingId] || 0) + 1) % totalImages
+    }));
+  };
+
+  const prevImage = (listingId, totalImages) => {
+    setImageIndices(prev => ({
+      ...prev,
+      [listingId]: ((prev[listingId] || 0) - 1 + totalImages) % totalImages
+    }));
+  };
+
+  const applyFilters = () => {
+    let filtered = listings;
+    
+    filtered = filtered.filter(l => {
+      const prices = l.roomTypes.map(rt => rt.rent);
+      const minPrice = Math.min(...prices);
+      const maxPrice = Math.max(...prices);
+      return minPrice <= filters.maxPrice && maxPrice >= filters.minPrice;
+    });
+    
+    if (filters.district) {
+      filtered = filtered.filter(l => 
+        l.address.district.toLowerCase().includes(filters.district.toLowerCase())
+      );
+    }
+    
+    if (filters.pets === 'yes') {
+      filtered = filtered.filter(l => l.rules.pets === true);
+    } else if (filters.pets === 'no') {
+      filtered = filtered.filter(l => l.rules.pets === false);
+    }
+    
+    if (filters.cooking === 'yes') {
+      filtered = filtered.filter(l => l.rules.cooking === true);
+    } else if (filters.cooking === 'no') {
+      filtered = filtered.filter(l => l.rules.cooking === false);
+    }
+    
+    if (filters.parking === 'yes') {
+      filtered = filtered.filter(l => l.facilities.parking === true);
+    }
+    
+    if (filters.nearBTS) {
+      filtered = filtered.filter(l => {
+        const walk = l.transportation.bts?.walkMinutes || l.transportation.mrt?.walkMinutes;
+        return walk <= 10;
+      });
+    }
+    
+    setFilteredListings(filtered);
+    setShowFilters(false);
+  };
+
+  const resetFilters = () => {
+    setFilters({
+      minPrice: 0,
+      maxPrice: 10000,
+      district: '',
+      pets: '',
+      cooking: '',
+      parking: '',
+      nearBTS: false
+    });
+    setFilteredListings(listings);
+  };
+
+  const getStartingPrice = (roomTypes) => {
+    const prices = roomTypes.map(rt => rt.rent);
+    return Math.min(...prices);
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-amber-50 via-orange-50 to-stone-100">
+      {/* Header */}
+      <header className="bg-gradient-to-r from-amber-100 via-orange-100 to-stone-100 backdrop-blur-sm border-b-2 border-amber-200/50 sticky top-0 z-40 shadow-sm">
+        <div className="max-w-6xl mx-auto px-4 py-4">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-3">
+              <Logo />
+              <div>
+                <h1 className="text-xl font-bold text-stone-800">หอพักใกล้ฉัน</h1>
+                <p className="text-xs text-stone-500">Horpak Near Me</p>
+              </div>
+            </div>
+          </div>
+          
+          {/* Search Bar */}
+          <div className="flex gap-2">
+            <div className="flex-1 relative">
+              <input
+                type="text"
+                placeholder="ค้นหาทำเล เช่น พญาไท, สุขุมวิท, ลาดพร้าว..."
+                list="district-list"
+                className="w-full bg-white/90 border-2 border-amber-200 rounded-full px-6 py-3 text-sm focus:ring-2 focus:ring-amber-400 focus:border-amber-400 focus:bg-white transition"
+                value={filters.district}
+                onChange={(e) => {
+                  setFilters({...filters, district: e.target.value});
+                  // Auto apply filter on type
+                  let filtered = listings;
+                  if (e.target.value) {
+                    filtered = filtered.filter(l => 
+                      l.address.district.toLowerCase().includes(e.target.value.toLowerCase())
+                    );
+                  }
+                  setFilteredListings(filtered);
+                }}
+              />
+              <datalist id="district-list">
+                {districts.map(d => <option key={d} value={d} />)}
+              </datalist>
+              <MapPin className="absolute right-6 top-1/2 -translate-y-1/2 w-5 h-5 text-amber-600" />
+            </div>
+            <button
+              onClick={() => setShowFilters(!showFilters)}
+              className="flex items-center gap-2 bg-white border-2 border-amber-200 hover:border-amber-300 hover:bg-amber-50 px-6 py-3 rounded-full font-medium transition text-sm whitespace-nowrap shadow-sm"
+            >
+              <Filter className="w-4 h-4 text-amber-700" />
+              <span className="text-stone-700">ตัวกรอง</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Filter Modal */}
+      {showFilters && (
+        <div className="fixed inset-0 bg-black/40 z-50 flex items-start justify-center pt-20 px-4">
+          <div className="bg-white rounded-2xl shadow-2xl p-6 w-full max-w-2xl max-h-[80vh] overflow-y-auto">
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-xl font-bold text-stone-800">ตัวกรอง</h2>
+              <button onClick={() => setShowFilters(false)} className="text-stone-500 hover:text-stone-700">
+                <X className="w-6 h-6" />
+              </button>
+            </div>
+            
+            <div className="grid md:grid-cols-2 gap-6">
+              <div className="md:col-span-2">
+                <label className="block text-sm font-semibold text-stone-700 mb-3">ช่วงราคา</label>
+                <div className="flex gap-2">
+                  <input
+                    type="number"
+                    placeholder="ต่ำสุด"
+                    value={filters.minPrice}
+                    onChange={(e) => setFilters({...filters, minPrice: parseInt(e.target.value) || 0})}
+                    className="flex-1 border border-stone-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+                  />
+                  <input
+                    type="number"
+                    placeholder="สูงสุด"
+                    value={filters.maxPrice}
+                    onChange={(e) => setFilters({...filters, maxPrice: parseInt(e.target.value) || 10000})}
+                    className="flex-1 border border-stone-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-sm font-semibold text-stone-700 mb-2">เลี้ยงสัตว์</label>
+                <select
+                  className="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-amber-500"
+                  value={filters.pets}
+                  onChange={(e) => setFilters({...filters, pets: e.target.value})}
+                >
+                  <option value="">ไม่ระบุ</option>
+                  <option value="yes">เลี้ยงได้</option>
+                  <option value="no">เลี้ยงไม่ได้</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-sm font-semibold text-stone-700 mb-2">ทำอาหาร</label>
+                <select
+                  className="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-amber-500"
+                  value={filters.cooking}
+                  onChange={(e) => setFilters({...filters, cooking: e.target.value})}
+                >
+                  <option value="">ไม่ระบุ</option>
+                  <option value="yes">ทำได้</option>
+                  <option value="no">ทำไม่ได้</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-sm font-semibold text-stone-700 mb-2">ที่จอดรถ</label>
+                <select
+                  className="w-full border border-stone-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-amber-500"
+                  value={filters.parking}
+                  onChange={(e) => setFilters({...filters, parking: e.target.value})}
+                >
+                  <option value="">ไม่ระบุ</option>
+                  <option value="yes">มีที่จอดรถ</option>
+                </select>
+              </div>
+
+              <div className="md:col-span-2">
+                <label className="flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={filters.nearBTS}
+                    onChange={(e) => setFilters({...filters, nearBTS: e.target.checked})}
+                    className="w-4 h-4 text-amber-600 rounded"
+                  />
+                  <span className="text-sm font-medium text-stone-700">ใกล้ BTS/MRT (เดินไม่เกิน 10 นาที)</span>
+                </label>
+              </div>
+            </div>
+
+            <div className="flex gap-3 mt-6">
+              <button
+                onClick={applyFilters}
+                className="flex-1 bg-stone-800 text-white py-3 rounded-lg font-semibold hover:bg-stone-900 transition"
+              >
+                ค้นหา
+              </button>
+              <button
+                onClick={resetFilters}
+                className="px-6 border border-stone-300 rounded-lg hover:bg-stone-50 transition font-medium"
+              >
+                รีเซ็ต
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Detail Modal */}
+      {selectedListing && (
+        <div className="fixed inset-0 bg-gradient-to-br from-amber-50 via-orange-50 to-stone-100 z-50 overflow-y-auto">
+          <div className="max-w-4xl mx-auto px-4 py-6">
+            <button
+              onClick={() => setSelectedListing(null)}
+              className="sticky top-4 mb-4 bg-white rounded-full p-3 shadow-lg hover:bg-amber-50 transition border-2 border-amber-200"
+            >
+              <X className="w-5 h-5 text-stone-700" />
+            </button>
+            
+            <div className="bg-white rounded-2xl shadow-lg border-2 border-amber-200 overflow-hidden">
+              <div className="relative h-96 overflow-hidden bg-stone-200">
+                <img
+                  src={selectedListing.images[imageIndices[selectedListing.id] || 0]}
+                  alt={selectedListing.name}
+                  className="w-full h-full object-cover"
+                />
+                {selectedListing.images.length > 1 && (
+                  <>
+                    <button
+                      onClick={() => prevImage(selectedListing.id, selectedListing.images.length)}
+                      className="absolute left-4 top-1/2 -translate-y-1/2 bg-white rounded-full p-2 shadow-lg hover:bg-amber-50 border-2 border-amber-200"
+                    >
+                      <ChevronLeft className="w-5 h-5 text-stone-700" />
+                    </button>
+                    <button
+                      onClick={() => nextImage(selectedListing.id, selectedListing.images.length)}
+                      className="absolute right-4 top-1/2 -translate-y-1/2 bg-white rounded-full p-2 shadow-lg hover:bg-amber-50 border-2 border-amber-200"
+                    >
+                      <ChevronRight className="w-5 h-5 text-stone-700" />
+                    </button>
+                  </>
+                )}
+              </div>
+
+              <div className="p-6">
+                <h1 className="text-3xl font-bold text-stone-800 mb-2">{selectedListing.name}</h1>
+                <p className="text-stone-600 mb-6 flex items-center gap-2">
+                  <MapPin className="w-4 h-4 text-amber-600" />
+                  {selectedListing.address.district}, {selectedListing.address.province}
+                </p>
+
+                <div className="border-t-2 border-b-2 border-amber-100 py-6 mb-6 bg-amber-50/30">
+                  <h2 className="text-xl font-bold text-stone-800 mb-4">ประเภทห้อง</h2>
+                  <div className="space-y-3">
+                    {selectedListing.roomTypes.map((room, idx) => (
+                      <div key={idx} className="flex justify-between items-center p-4 bg-white border-2 border-amber-200 rounded-xl hover:border-amber-300 transition">
+                        <div>
+                          <div className="font-semibold text-stone-800">{room.name}</div>
+                          <div className="text-sm text-stone-600">{room.size} ตร.ม. · {room.available} ห้องว่าง</div>
+                        </div>
+                        <div className="text-right">
+                          <div className="text-xl font-bold text-amber-700">{room.rent.toLocaleString()}฿</div>
+                          <div className="text-sm text-stone-500">ต่อเดือน</div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="bg-amber-100/50 p-3 rounded-lg text-sm text-stone-700 mt-4 border border-amber-200">
+                    <div className="flex justify-between">
+                      <span>💧 น้ำ: {selectedListing.roomTypes[0].waterRate} บาท/หน่วย</span>
+                      <span>⚡ ไฟ: {selectedListing.roomTypes[0].electricRate} บาท/หน่วย</span>
+                      <span>💰 มัดจำ: {selectedListing.roomTypes[0].deposit.toLocaleString()} บาท</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="mb-6">
+                  <h2 className="text-xl font-bold text-stone-800 mb-4">รายละเอียด</h2>
+                  <div className="grid grid-cols-2 gap-4 text-sm">
+                    <div className="flex items-center gap-2 p-3 bg-amber-50 rounded-lg border border-amber-200">
+                      <Train className="w-5 h-5 text-amber-600" />
+                      <span className="text-stone-700">{selectedListing.transportation.bts?.station || selectedListing.transportation.mrt?.station} · {selectedListing.transportation.bts?.walkMinutes || selectedListing.transportation.mrt?.walkMinutes} นาที</span>
+                    </div>
+                    <div className="flex items-center gap-2 p-3 bg-amber-50 rounded-lg border border-amber-200">
+                      <PawPrint className="w-5 h-5 text-amber-600" />
+                      <span className="text-stone-700">{selectedListing.rules.pets ? 'เลี้ยงสัตว์ได้' : 'ห้ามเลี้ยงสัตว์'}</span>
+                    </div>
+                    <div className="flex items-center gap-2 p-3 bg-amber-50 rounded-lg border border-amber-200">
+                      <Utensils className="w-5 h-5 text-amber-600" />
+                      <span className="text-stone-700">{selectedListing.rules.cooking ? 'ทำอาหารได้' : 'ห้ามทำอาหาร'}</span>
+                    </div>
+                    {selectedListing.facilities.parking && (
+                      <div className="flex items-center gap-2 p-3 bg-amber-50 rounded-lg border border-amber-200">
+                        <Car className="w-5 h-5 text-amber-600" />
+                        <span className="text-stone-700">มีที่จอดรถ</span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                <div className="sticky bottom-0 bg-white border-t-2 border-amber-200 pt-4 -mx-6 px-6 -mb-6 pb-6">
+                  <a
+                    href={`tel:${selectedListing.contact.phone}`}
+                    className="block w-full bg-gradient-to-r from-amber-600 to-orange-600 text-white py-4 rounded-xl font-semibold hover:from-amber-700 hover:to-orange-700 transition text-center shadow-lg"
+                  >
+                    โทร: {selectedListing.contact.phone}
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Listings Grid */}
+      <div className="max-w-6xl mx-auto px-4 py-6">
+        <div className="mb-6">
+          <h2 className="text-2xl font-semibold text-stone-800">
+            {filteredListings.length} ที่พัก
+          </h2>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+          {filteredListings.map(listing => {
+            const currentIndex = imageIndices[listing.id] || 0;
+            return (
+              <div
+                key={listing.id}
+                onClick={() => setSelectedListing(listing)}
+                className="group cursor-pointer bg-white rounded-xl border border-amber-200 hover:border-amber-300 transition-all shadow-sm hover:shadow-md overflow-hidden"
+              >
+                <div className="relative h-56 overflow-hidden bg-stone-200">
+                  <img
+                    src={listing.images[currentIndex]}
+                    alt={listing.name}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    loading="lazy"
+                    onError={(e) => {
+                      e.target.style.display = 'none';
+                      e.target.parentElement.innerHTML = '<div class="w-full h-full flex items-center justify-center bg-stone-200"><svg class="w-16 h-16 text-stone-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg></div>';
+                    }}
+                  />
+                  {listing.images.length > 1 && (
+                    <>
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          prevImage(listing.id, listing.images.length);
+                        }}
+                        className="absolute left-2 top-1/2 -translate-y-1/2 bg-white/90 hover:bg-white p-1.5 rounded-full shadow-lg transition opacity-0 group-hover:opacity-100"
+                      >
+                        <ChevronLeft className="w-4 h-4" />
+                      </button>
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          nextImage(listing.id, listing.images.length);
+                        }}
+                        className="absolute right-2 top-1/2 -translate-y-1/2 bg-white/90 hover:bg-white p-1.5 rounded-full shadow-lg transition opacity-0 group-hover:opacity-100"
+                      >
+                        <ChevronRight className="w-4 h-4" />
+                      </button>
+                    </>
+                  )}
+                  <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1">
+                    {listing.images.map((_, idx) => (
+                      <div
+                        key={idx}
+                        className={`w-1.5 h-1.5 rounded-full transition ${
+                          idx === currentIndex ? 'bg-white' : 'bg-white/50'
+                        }`}
+                      />
+                    ))}
+                  </div>
+                </div>
+
+                <div className="p-3">
+                  <div className="flex items-start justify-between mb-0.5">
+                    <h3 className="font-semibold text-stone-800 text-sm truncate">{listing.name}</h3>
+                  </div>
+                  <p className="text-xs text-stone-500 mb-0.5">
+                    {listing.address.district} · {listing.transportation.bts?.station || listing.transportation.mrt?.station} {listing.transportation.bts?.walkMinutes || listing.transportation.mrt?.walkMinutes} นาที
+                  </p>
+                  <p className="text-xs text-stone-500 mb-1.5">{listing.room.available} ห้องว่าง</p>
+                  <p className="font-semibold text-stone-800">
+                    <span className="text-base">{getStartingPrice(listing.roomTypes).toLocaleString()}฿</span>
+                    <span className="text-xs font-normal text-stone-600"> /เดือน</span>
+                  </p>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Footer */}
+      <footer className="border-t border-stone-200 mt-12 py-6 bg-stone-50/50">
+        <div className="max-w-6xl mx-auto px-4 text-center text-stone-500 text-sm">
+          <p>© 2025 หอพักใกล้ฉัน - Horpak Near Me</p>
+        </div>
+      </footer>
+    </div>
+  );
+}
